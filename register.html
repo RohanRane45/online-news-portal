@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Global News Portal</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0;">
+
+    <div style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 400px;">
+        <h2 style="text-align: center; color: #333; margin-bottom: 10px;">Create Account</h2>
+        <p style="text-align: center; color: #777; margin-bottom: 30px;">Join our news community today</p>
+
+        <form id="registrationForm">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #666;">Full Name</label>
+                <input type="text" id="fullname" placeholder="Enter your full name" required 
+                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #666;">Email Address</label>
+                <input type="email" id="email" placeholder="name@example.com" required 
+                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #666;">Create Password</label>
+                <input type="password" id="password" placeholder="Minimum 6 characters" required 
+                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px;">
+                <small id="passMsg" style="display: block; margin-top: 5px; font-size: 12px; color: #888;"></small>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #666; font-weight: bold;">Account Type</label>
+                <select id="role" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; background-color: #f9f9f9; cursor: pointer;">
+                    <option value="user">Reader (User)</option>
+                    <option value="reporter">Reporter (Sub-Admin)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 5px; color: #666; font-weight: bold;">Security Question: What is your birth city?</label>
+                <input type="text" id="securityAnswer" placeholder="Your Answer (For password reset)" required 
+                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; background-color: #fff9e6;">
+            </div>
+
+            <button type="submit" style="width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s;">
+                Register Now
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px; font-size: 14px; color: #777;">
+            Already have an account? <a href="login.html" style="color: #007bff; text-decoration: none; font-weight: bold;">Login here</a>
+        </p>
+    </div>
+
+    <script>
+        const registrationForm = document.getElementById('registrationForm');
+        const passwordInput = document.getElementById('password');
+        const passMsg = document.getElementById('passMsg');
+
+        // 1. Live Password Validation
+        passwordInput.addEventListener('input', function() {
+            const val = passwordInput.value;
+            if (val.length === 0) {
+                passMsg.innerText = "";
+            } else if (val.length < 6) {
+                passMsg.innerText = "Too short (Min 6 chars)";
+                passMsg.style.color = "red";
+            } else {
+                passMsg.innerText = "Password strength: Good";
+                passMsg.style.color = "green";
+            }
+        });
+
+        // 2. Submit Form Logic
+        registrationForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const fullname = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const security_answer = document.getElementById('securityAnswer').value;
+            const role = document.getElementById('role').value; // Get the selected role
+
+            // Final check for password length
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters long.");
+                return;
+            }
+
+            fetch('http://localhost:3000/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    fullname: fullname,
+                    email: email,
+                    password: password,
+                    security_answer: security_answer,
+                    role: role // Send the role to the server
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                alert(data);
+                if (data === "User Registered Successfully!") {
+                    window.location.href = "login.html";
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Something went wrong with the registration.");
+            });
+        });
+    </script>
+
+</body>
+</html>

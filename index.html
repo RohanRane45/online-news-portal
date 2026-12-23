@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global News Portal</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --nav-bg: #1a1a1a;
+            --accent-color: #007bff;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #f0f0f0;
+            --nav-bg: #000000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        /* NAVBAR */
+        nav {
+            background: var(--nav-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 65px;
+            color: white;
+        }
+
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0 15px;
+            font-weight: bold;
+            line-height: 65px;
+            transition: 0.3s;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .nav-link:hover,
+        .active {
+            background: var(--accent-color);
+        }
+
+        /* SEARCH & FILTER */
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-left: 15px;
+            border: 1px solid #ccc;
+        }
+
+        .search-container input {
+            border: none;
+            padding: 8px;
+            outline: none;
+            width: 140px;
+            color: #333;
+        }
+
+        .search-container select {
+            border: none;
+            border-left: 1px solid #ccc;
+            padding: 8px;
+            outline: none;
+            background: #eee;
+            cursor: pointer;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .search-container button {
+            border: none;
+            background: var(--accent-color);
+            color: white;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        /* DYNAMIC MORE DROPDOWN */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+            height: 65px;
+        }
+
+        .dropbtn {
+            background: none;
+            border: none;
+            color: white;
+            padding: 0 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 65px;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--card-bg);
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            top: 100%;
+            left: 0;
+            border-radius: 4px;
+        }
+
+        .dropdown-content a {
+            color: var(--text-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        /* LAYOUT */
+        .main-layout {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 25px;
+            padding: 0 20px;
+        }
+
+        .news-section {
+            flex: 3;
+        }
+
+        .sidebar {
+            flex: 1;
+        }
+
+        /* NEWS CARD HOVER & CLICK STYLE */
+        .news-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            display: flex;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .news-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent-color);
+        }
+
+        .news-card img {
+            width: 280px;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .news-card-content {
+            padding: 20px;
+            flex: 1;
+        }
+
+        .trending-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ddd;
+        }
+
+        /* CONTROLS */
+        .user-controls {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: white;
+            padding: 0 10px;
+        }
+
+        .profile-img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid white;
+            margin-right: 8px;
+            object-fit: cover;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .theme-toggle {
+            background: #444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .admin-link {
+            background: #ffc107 !important;
+            color: black !important;
+            border-radius: 4px;
+            height: 35px;
+            line-height: 35px !important;
+            padding: 0 10px !important;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">GLOBAL NEWS</a>
+        <span class="nav-link" onclick="loadAllNews()">Home</span>
+        <span class="nav-link" onclick="filterCategory('Politics')">Politics</span>
+        <span class="nav-link" onclick="filterCategory('Technology')">Technology</span>
+
+        <div class="dropdown">
+            <button class="dropbtn">More ▼</button>
+            <div class="dropdown-content" id="more-categories">
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search news...">
+
+            <select id="sortSelect" onchange="performSearch()" style="border-left: 1px solid #ccc;">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+            </select>
+            <button onclick="performSearch()">🔍</button>
+        </div>
+
+        <div class="user-controls">
+            <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+
+            <div id="authSection">
+                <a href="login.html" class="nav-link">Login</a>
+            </div>
+
+            <div id="userProfile" style="display: none; align-items: center;">
+                <a href="admin.html" id="adminBtn" class="nav-link admin-link" style="display:none;">Admin Panel</a>
+                <div class="profile-box" onclick="window.location.href='profile.html'">
+                    <img id="navProfilePic" class="profile-img" src="default-profile.png" alt="Profile">
+                    <span id="navUserName"></span>
+                </div>
+                <button onclick="logout()"
+                    style="cursor: pointer; background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px;">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+        <div class="news-section">
+            <div id="news-container"></div>
+        </div>
+
+        <div class="sidebar">
+            <div class="trending-card">
+                <h3>🔥 Trending News</h3>
+                <hr>
+                <div id="trending-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        if (!localStorage.getItem('userEmail')) {
+            window.location.href = "login.html";
+        }
+
+        function checkLogin() {
+            const email = localStorage.getItem('userEmail');
+            const name = localStorage.getItem('userName');
+            const role = localStorage.getItem('userRole');
+
+            if (email) {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('userProfile').style.display = 'flex';
+                document.getElementById('navUserName').innerText = name || "User";
+
+                fetch(`${API_URL}/get-profile`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                })
+                    .then(res => res.json())
+                    .then(user => {
+                        const profileImgElement = document.getElementById('navProfilePic');
+                        if (user.profile_photo) {
+                            profileImgElement.src = `${API_URL}${user.profile_photo}`;
+                        } else {
+                            profileImgElement.src = 'default-profile.png';
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Error loading navbar profile photo:", err);
+                        document.getElementById('navProfilePic').src = 'default-profile.png';
+                    });
+
+                const adminBtn = document.getElementById('adminBtn');
+                if (email === "rohan@gmail.com") {
+                    adminBtn.style.display = 'inline-block';
+                    adminBtn.href = "super-admin.html";
+                } else if (role === "reporter") {
+                    adminBtn.style.display = 'inline-block';
+                    adminBtn.href = "admin.html";
+                }
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const sortOrder = document.getElementById('sortSelect').value;
+
+            fetch(`${API_URL}/get-news`)
+                .then(res => res.json())
+                .then(data => {
+                    let results = data.filter(item =>
+                        item.title.toLowerCase().includes(query) ||
+                        item.content.toLowerCase().includes(query) ||
+                        item.category.toLowerCase().includes(query)
+                    );
+
+                    results.sort((a, b) => {
+                        const dateA = new Date(a.created_at);
+                        const dateB = new Date(b.created_at);
+                        return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+                    });
+
+                    displayNews(results);
+                })
+                .catch(err => console.error("Search error:", err));
+        }
+
+        function loadCategories() {
+            fetch(`${API_URL}/get-categories`)
+                .then(res => res.json())
+                .then(categories => {
+                    const moreMenu = document.getElementById('more-categories');
+                    const mainCats = ["Politics", "Technology"];
+                    moreMenu.innerHTML = "";
+
+                    categories.forEach(cat => {
+                        if (!mainCats.includes(cat)) {
+                            const a = document.createElement('a');
+                            a.innerText = cat;
+                            a.style.cursor = "pointer";
+                            a.onclick = () => filterCategory(cat);
+                            moreMenu.appendChild(a);
+                        }
+                    });
+                })
+                .catch(err => console.error("Error loading categories:", err));
+        }
+
+        function filterCategory(cat) {
+            fetch(`${API_URL}/get-news-by-category/${cat}`)
+                .then(res => res.json())
+                .then(data => {
+                    const sortOrder = document.getElementById('sortSelect').value;
+                    data.sort((a, b) => {
+                        const dateA = new Date(a.created_at);
+                        const dateB = new Date(b.created_at);
+                        return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+                    });
+
+                    displayNews(data);
+                })
+                .catch(err => console.error("Error filtering category:", err));
+        }
+
+        function loadAllNews() {
+            fetch(`${API_URL}/get-news`)
+                .then(res => res.json())
+                .then(data => {
+                    data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                    displayNews(data);
+                    displayTrending(data.slice(0, 5));
+                });
+        }
+
+        function displayNews(data) {
+            const container = document.getElementById('news-container');
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `<h3 style='color: var(--text-color);'>No news articles found.</h3>`;
+                return;
+            }
+
+            container.innerHTML = "";
+
+            data.forEach(news => {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.style.display = "flex";
+                card.style.flexDirection = "column";
+                card.style.cursor = "pointer";
+                card.style.backgroundColor = "var(--card-bg)";
+                card.style.border = "1px solid #007bff";
+                card.style.borderRadius = "12px";
+                card.style.overflow = "hidden";
+                card.style.marginBottom = "20px";
+
+                card.onclick = () => {
+                    window.location.href = `news-detail.html?id=${news.id}`;
+                };
+
+                const imgSrc = news.image_url ? (news.image_url.startsWith('http') ? news.image_url : API_URL + news.image_url) : 'https://via.placeholder.com/400x200';
+
+                card.innerHTML = `
+            <img src="${imgSrc}" alt="news" 
+                 style="width: 100%; height: 220px; display: block; object-fit: cover;">
+            
+            <div class="news-card-content" style="padding: 15px; display: block; width: 100%; box-sizing: border-box;">
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="color: #007bff; font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">
+                        ${news.category}
+                    </span>
+                    <span style="color: #888; font-size: 11px; font-weight: bold;">
+                        By ${news.author || 'Admin'}
+                    </span>
+                </div>
+
+                <h2 style="margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--text-color) !important;">
+                    ${news.title}
+                </h2>
+            </div>
+        `;
+                container.appendChild(card);
+            });
+        }
+
+        function displayTrending(data) {
+            const list = document.getElementById('trending-list');
+            list.innerHTML = "";
+            data.forEach(n => {
+                const p = document.createElement('p');
+                p.style.cssText = "cursor:pointer; font-size:14px; margin:10px 0; font-weight:500;";
+                p.innerHTML = `<b>•</b> ${n.title}`;
+                p.onclick = () => window.location.href = `news-detail.html?id=${n.id}`;
+                list.appendChild(p);
+            });
+        }
+
+        function toggleTheme() {
+            const body = document.documentElement;
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeBtn').innerText = isDark ? '🌙 Dark' : '☀️ Light';
+        }
+
+        window.onload = () => {
+            checkLogin();
+            loadAllNews();
+            loadCategories();
+
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                const themeBtn = document.getElementById('themeBtn');
+                if (themeBtn) themeBtn.innerText = '☀️ Light';
+            }
+        };
+    </script>
+</body>
+
+</html>

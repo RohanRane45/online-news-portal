@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Detail - Global News Portal</title>
+    <style>
+        /* Toast Notification Style */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2000;
+            /* Higher than other elements */
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {
+                bottom: 0;
+                opacity: 0;
+            }
+
+            to {
+                bottom: 30px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeout {
+            from {
+                bottom: 30px;
+                opacity: 1;
+            }
+
+            to {
+                bottom: 0;
+                opacity: 0;
+            }
+        }
+
+        /* Keep all existing styles exactly as they were */
+        #commentList p,
+        #commentList strong,
+        #commentList small {
+            color: var(--text-color) !important;
+        }
+
+        textarea#commentInput {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        textarea#commentInput::placeholder {
+            color: var(--text-color);
+            opacity: 0.5;
+        }
+
+        #fullArticle,
+        #fullArticle div,
+        #fullArticle p {
+            color: var(--text-color) !important;
+        }
+
+        #commentWrapper h3,
+        #commentWrapper h4,
+        #commentList p,
+        #commentList strong {
+            color: var(--text-color) !important;
+        }
+
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --nav-bg: #333333;
+            --border-color: #dddddd;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --nav-bg: #000000;
+            --border-color: #333333;
+        }
+
+        body {
+            background-color: var(--bg-color) !important;
+            color: var(--text-color) !important;
+            transition: background 0.3s ease, color 0.3s ease;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        article,
+        main,
+        aside,
+        #fullArticle,
+        #commentWrapper,
+        .dashboard-card {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        h1,
+        h2,
+        h3,
+        p,
+        li {
+            color: var(--text-color) !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #fullArticle,
+        #commentWrapper {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #007bff;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body style="font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; margin: 0; padding: 0;">
+
+    <nav
+        style="background: #333; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; padding: 15px 50px;">
+        <a href="index.html" style="color: white; text-decoration: none; font-weight: bold;">← Back to Home</a>
+        <span style="color: #bbb; font-size: 14px;">Global News Portal</span>
+        <button id="themeToggle" onclick="toggleTheme()"
+            style="background: none; border: 1px solid #777; color: white; padding: 5px 10px; border-radius: 20px; cursor: pointer; margin-right: 15px; font-size: 14px;">
+            🌙 Dark Mode
+        </button>
+    </nav>
+
+    <main style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+        <div id="fullArticle"
+            style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <p>Loading news article...</p>
+        </div>
+
+        <div id="commentWrapper"
+            style="margin-top: 40px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 50px;">
+            <h3 style="margin-top: 0; border-bottom: 2px solid #007bff; padding-bottom: 10px;">Discussion</h3>
+            <div id="commentList" style="margin-top: 20px;">
+                <p style="color: #888;">Loading comments...</p>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+            <div id="addCommentForm">
+                <h4 style="margin-bottom: 10px;">Leave a Comment</h4>
+                <textarea id="commentInput" placeholder="What are your thoughts on this story?" rows="4"
+                    style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 15px; resize: vertical;"></textarea>
+                <button onclick="postComment()"
+                    style="margin-top: 15px; padding: 12px 25px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px;">
+                    Post Comment
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Cleaned API URL
+        const API_URL = 'http://localhost:3000';
+
+        // Check if user is NOT logged in
+        if (!localStorage.getItem('userEmail')) {
+            window.location.href = "login.html";
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const newsId = urlParams.get('id');
+
+        function loadFullNews() {
+            if (!newsId) {
+                document.getElementById('fullArticle').innerHTML = "<h2>Article not found.</h2>";
+                return;
+            }
+
+            fetch(`${API_URL}/get-single-news/${newsId}`)
+                .then(res => res.json())
+                .then(news => {
+                    const container = document.getElementById('fullArticle');
+                    container.innerHTML = `
+                        ${news.image_url ? `<img src="${API_URL}${news.image_url}" style="width:100%; max-height:450px; object-fit:cover; border-radius:8px; margin-bottom:25px;">` : ''}
+                        <div style="margin-bottom: 15px;">
+                            <span style="background: #e7f3ff; color: #007bff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">${news.category}</span>
+                        </div>
+                        <h1 style="color: var(--text-color); margin: 0 0 15px 0; font-size: 32px; line-height: 1.2;">${news.title}</h1>
+                        <p style="color: var(--text-color); opacity: 0.6; font-size: 14px; margin-bottom: 25px;">
+                            Published on ${new Date(news.created_at).toLocaleDateString()} | 
+                            <strong>Author: ${news.author || 'Admin'}</strong>
+                        </p>
+                        <div style="line-height: 1.8; color: var(--text-color); font-size: 18px; white-space: pre-wrap;">${news.content}</div>
+                    `;
+                })
+                .catch(err => console.error("Error loading detail:", err));
+        }
+
+        function loadComments() {
+            const list = document.getElementById('commentList');
+            fetch(`${API_URL}/get-comments/${newsId}`)
+                .then(res => res.json())
+                .then(comments => {
+                    list.innerHTML = "";
+                    if (comments.length === 0) {
+                        list.innerHTML = "<p style='color: #999; font-style: italic; background: #f9f9f9; padding: 20px; border-radius: 8px; text-align: center;'>No comments yet. Be the first to join the conversation!</p>";
+                        return;
+                    }
+                    comments.forEach(c => {
+                        list.innerHTML += `
+                            <div style="background: var(--bg-color); padding: 15px; margin-bottom: 15px; border-radius: 8px; border-left: 4px solid #007bff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <strong style="color: var(--text-color);">${c.user_name}</strong>
+                                    <small style="color: var(--text-color); opacity: 0.5;">${new Date(c.created_at).toLocaleDateString()}</small>
+                                </div>
+                                <p style="margin: 0; color: var(--text-color); line-height: 1.5;">${c.comment_text}</p>
+                            </div>
+                        `;
+                    });
+                })
+                .catch(err => console.error("Error loading comments:", err));
+        }
+
+        function postComment() {
+            const userName = localStorage.getItem('userName') || "Anonymous";
+            const commentText = document.getElementById('commentInput').value;
+
+            if (!commentText.trim()) {
+                showToast("Please type a comment first!");
+                return;
+            }
+
+            fetch(`${API_URL}/add-comment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    news_id: newsId,
+                    user_name: userName,
+                    comment_text: commentText
+                })
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    document.getElementById('commentInput').value = "";
+                    showToast("Comment posted successfully!");
+                    loadComments();
+                })
+                .catch(err => {
+                    console.error("Error posting comment:", err);
+                    showToast("Failed to post comment.");
+                });
+        }
+
+        window.onload = function () {
+            loadFullNews();
+            loadComments();
+        };
+
+        window.onscroll = function () {
+            const btn = document.getElementById('backToTop');
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = "block";
+            } else {
+                btn.style.display = "none";
+            }
+        };
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButton(newTheme);
+        }
+
+        function updateThemeButton(theme) {
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.innerText = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeButton(savedTheme);
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+    </script>
+
+    <button id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+        style="position: fixed; bottom: 30px; right: 30px; padding: 10px 15px; background: #333; color: white; border: none; border-radius: 50%; cursor: pointer; display: none; font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 1000;">
+        ↑
+    </button>
+
+    <div id="toast"></div>
+</body>
+
+</html>

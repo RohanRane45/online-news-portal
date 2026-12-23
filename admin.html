@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - News Portal</title>
+    <style>
+        /* CSS VARIABLES FOR THEME CONSISTENCY */
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --nav-bg: #333333;
+            --border-color: #dddddd;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #f0f0f0;
+            --nav-bg: #000000;
+            --border-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        nav {
+            background-color: var(--nav-bg);
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px; /* Narrowed for a cleaner upload-only look */
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .admin-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-add {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div style="font-weight: bold; font-size: 20px;">🛠 Reporter Dashboard</div>
+        <a href="index.html" style="color: white; text-decoration: none; font-weight: bold;">← Back to Portal</a>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <h2 id="formTitle" style="margin-top: 0; color: #007bff;">Upload New Story</h2>
+            <form id="newsForm">
+                <input type="hidden" id="newsId">
+
+                <label>Article Title</label>
+                <input type="text" id="title" placeholder="Enter headline..." required>
+
+                <label>Category</label>
+                <select id="category" onchange="checkCategory(this.value)"></select>
+
+                <div id="newCategoryArea" style="display: none; margin-top: -10px; margin-bottom: 20px;">
+                    <label style="font-size: 14px; color: #007bff;">Enter New Category Name:</label>
+                    <input type="text" id="customCategory" placeholder="e.g. Health">
+                </div>
+
+                <label>Content</label>
+                <textarea id="content" rows="6" placeholder="Write the full story here..." required></textarea>
+
+                <label>Upload Image (Leave blank to keep current when editing)</label>
+                <input type="file" id="imageFile" accept="image/*">
+
+                <button type="submit" id="submitBtn" class="btn-add">🚀 Publish News</button>
+                <button type="button" id="cancelEdit" style="display:none; background:#6c757d; color:white;"
+                    onclick="resetForm()">Cancel Edit</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let isEditing = false;
+
+        if (!localStorage.getItem('userEmail')) {
+            window.location.href = "login.html";
+        }
+
+        const currentUserEmail = localStorage.getItem('userEmail');
+        const currentUserRole = localStorage.getItem('userRole');
+
+        if (currentUserEmail !== "rohan@gmail.com" && currentUserRole !== "reporter") {
+            alert("Access Denied!");
+            window.location.href = "index.html";
+        }
+
+        function loadDropdownCategories() {
+            fetch(`${API_URL}/get-categories`)
+                .then(res => res.json())
+                .then(categories => {
+                    const select = document.getElementById('category');
+                    const defaults = ["Politics", "Technology", "Sports", "Entertainment"];
+
+                    let html = `
+                        <option value="Politics">Politics</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Entertainment">Entertainment</option>`;
+
+                    categories.forEach(cat => {
+                        if (!defaults.includes(cat)) {
+                            html += `<option value="${cat}">${cat}</option>`;
+                        }
+                    });
+
+                    html += `<option value="NEW">+ Add New Category</option>`;
+                    select.innerHTML = html;
+                });
+        }
+
+        function checkCategory(val) {
+            const newCatArea = document.getElementById('newCategoryArea');
+            newCatArea.style.display = (val === "NEW") ? "block" : "none";
+        }
+
+        function resetForm() {
+            isEditing = false;
+            document.getElementById('newsForm').reset();
+            document.getElementById('newsId').value = "";
+            document.getElementById('formTitle').innerText = "Upload New Story";
+            document.getElementById('submitBtn').innerText = "🚀 Publish News";
+            document.getElementById('cancelEdit').style.display = "none";
+            document.getElementById('newCategoryArea').style.display = "none";
+            loadDropdownCategories();
+        }
+
+        document.getElementById('newsForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const selectedCategory = document.getElementById('category').value;
+            const customCategory = document.getElementById('customCategory').value;
+            const finalCategory = (selectedCategory === "NEW") ? customCategory : selectedCategory;
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('category', finalCategory);
+            formData.append('content', document.getElementById('content').value);
+            formData.append('author', localStorage.getItem('userName') || 'Admin');
+
+            const fileInput = document.getElementById('imageFile');
+            if (fileInput.files[0]) {
+                formData.append('image', fileInput.files[0]);
+            }
+
+            let url = `${API_URL}/add-news`;
+            if (isEditing) {
+                url = `${API_URL}/update-news`;
+                formData.append('id', document.getElementById('newsId').value);
+            }
+
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    resetForm();
+                });
+        });
+
+        window.onload = () => {
+            loadDropdownCategories();
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reset Password - News Portal</title>
+</head>
+
+<body
+    style="font-family: Arial; background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+
+    <div
+        style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px;">
+        <h2 style="text-align: center; color: #333;">Reset Password</h2>
+
+        <div id="step1">
+            <input type="email" id="resetEmail" placeholder="Enter Registered Email" required
+                style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
+            <p style="font-size: 13px; color: #666;">Security Question: What is your birth city?</p>
+            <input type="text" id="resetAnswer" placeholder="Your Answer" required
+                style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
+            <button onclick="verifyIdentity()"
+                style="width:100%; padding:10px; background:#007bff; color:white; border:none; border-radius:4px; cursor:pointer;">Verify</button>
+        </div>
+
+        <div id="step2" style="display:none;">
+            <input type="password" id="newPassword" placeholder="Enter New Password" required
+                style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;">
+            <button onclick="updatePassword()"
+                style="width:100%; padding:10px; background:#28a745; color:white; border:none; border-radius:4px; cursor:pointer;">Update
+                Password</button>
+        </div>
+
+        <p style="text-align:center; margin-top:15px;"><a href="login.html"
+                style="color:#007bff; text-decoration:none; font-size:14px;">Back to Login</a></p>
+    </div>
+
+    <script>
+        // Check if user is NOT logged in
+        if (!localStorage.getItem('userEmail')) {
+            // If no email is found, kick them back to login
+            window.location.href = "login.html";
+        }
+        
+        function verifyIdentity() {
+            const email = document.getElementById('resetEmail').value;
+            const answer = document.getElementById('resetAnswer').value;
+
+            fetch('http://localhost:3000/verify-security', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, answer })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('step1').style.display = 'none';
+                        document.getElementById('step2').style.display = 'block';
+                    } else {
+                        alert(data.message);
+                    }
+                });
+        }
+
+        function updatePassword() {
+            const email = document.getElementById('resetEmail').value;
+            const newPassword = document.getElementById('newPassword').value;
+
+            fetch('http://localhost:3000/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, newPassword })
+            })
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    window.location.href = "login.html";
+                });
+        }
+    </script>
+</body>
+
+</html>

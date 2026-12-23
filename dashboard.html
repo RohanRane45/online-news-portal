@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Dashboard - News Portal</title>
+</head>
+
+<body style="font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px;">
+
+    <div
+        style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px;">User Dashboard</h2>
+
+        <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+            <h3>Update Profile</h3>
+
+            <label style="display:block; margin-bottom: 5px;">Profile Photo:</label>
+            <input type="file" id="newPhoto" accept="image/*" style="margin-bottom: 15px;">
+
+            <label style="display:block; margin-bottom: 5px;">Your Full Name:</label>
+            <input type="text" id="newName"
+                style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px;">
+
+            <label style="display:block; margin-bottom: 5px;">Your Email Address:</label>
+            <input type="email" id="newEmail"
+                style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px;">
+
+            <button onclick="updateProfile()"
+                style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                Save All Changes
+            </button>
+        </div>
+
+        <div style="margin-top: 30px; padding: 15px; background: white; border-top: 2px solid #eee;">
+            <h3>My Recent Comments</h3>
+            <ul id="myCommentsList" style="list-style: none; padding: 0;">
+                <p style="color: #888;">Loading your comments...</p>
+            </ul>
+        </div>
+
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="profile.html" style="color: #666; text-decoration: none;">← Back to Profile</a>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        const currentEmail = localStorage.getItem('userEmail');
+
+        // Check if user is NOT logged in
+        if (!localStorage.getItem('userEmail')) {
+            // If no email is found, kick them back to login
+            window.location.href = "login.html";
+        }
+
+        if (!currentEmail) {
+            alert("Session expired. Please login.");
+            window.location.href = "login.html";
+        }
+
+        // Initialize fields
+        document.getElementById('newName').value = localStorage.getItem('userName') || "";
+        document.getElementById('newEmail').value = currentEmail;
+
+        function updateProfile() {
+            const updatedName = document.getElementById('newName').value;
+            const updatedEmail = document.getElementById('newEmail').value;
+            const photoFile = document.getElementById('newPhoto').files[0];
+
+            // Use FormData to handle file uploads
+            const formData = new FormData();
+            formData.append('oldEmail', currentEmail);
+            formData.append('newName', updatedName);
+            formData.append('newEmail', updatedEmail);
+            if (photoFile) formData.append('profilePhoto', photoFile);
+
+            fetch(`${API_URL}/update-full-profile`, {
+                method: 'POST',
+                body: formData // No Content-Type header needed for FormData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.success) {
+                        // Update LocalStorage with new values
+                        localStorage.setItem('userName', updatedName);
+                        localStorage.setItem('userEmail', updatedEmail);
+                        // If email changed, they might need to login again or just refresh
+                        location.reload();
+                    }
+                })
+                .catch(err => console.error("Update error:", err));
+        }
+
+        function loadMyComments() {
+            const userName = localStorage.getItem('userName');
+            const list = document.getElementById('myCommentsList');
+            fetch(`${API_URL}/user-comments/${userName}`)
+                .then(res => res.json())
+                .then(comments => {
+                    list.innerHTML = comments.length === 0 ? "<li>No comments yet.</li>" : "";
+                    comments.forEach(c => {
+                        list.innerHTML += `
+                            <li style="background: #f1f1f1; padding: 10px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+                                <span>"${c.comment_text}"</span>
+                                <button onclick="deleteMyComment(${c.id})" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Delete</button>
+                            </li>`;
+                    });
+                });
+        }
+
+        function deleteMyComment(commentId) {
+            if (confirm("Delete this comment?")) {
+                fetch(`${API_URL}/delete-comment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: commentId })
+                }).then(() => loadMyComments());
+            }
+        }
+
+        window.onload = loadMyComments;
+    </script>
+</body>
+
+</html>

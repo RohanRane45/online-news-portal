@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Global News Portal</title>
+    <style>
+        /* THEME VARIABLES */
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --border-color: #dddddd;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #f0f0f0;
+            --border-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            color: #007bff;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .footer-links {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .footer-links a {
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+    <style>
+        /* 1. The Toast Container */
+        #toast {
+            visibility: hidden;
+            /* Hidden by default */
+            min-width: 250px;
+            background-color: #333;
+            /* Dark background for contrast */
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1001;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            font-size: 15px;
+        }
+
+        /* 2. The "Show" Class (triggered by JavaScript) */
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        /* 3. Smooth Animations */
+        @keyframes fadein {
+            from {
+                bottom: 0;
+                opacity: 0;
+            }
+
+            to {
+                bottom: 30px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeout {
+            from {
+                bottom: 30px;
+                opacity: 1;
+            }
+
+            to {
+                bottom: 0;
+                opacity: 0;
+            }
+        }
+    </style>
+
+    <div id="toast"></div>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <h2>Welcome Back</h2>
+        <form id="loginForm">
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit">Login to Account</button>
+        </form>
+
+        <div class="footer-links">
+            Don't have an account? <a href="register.html">Register here</a><br><br>
+            <a href="index.html" style="color: #888;">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Reverted to Localhost
+        const API_URL = 'http://localhost:3000';
+
+        // 1. APPLY SAVED THEME
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // A reusable function to replace alert()
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+
+            // Set the message
+            toast.innerText = message;
+
+            // Add the "show" class to trigger CSS animation
+            toast.className = "show";
+
+            // After 3 seconds, remove the "show" class to hide it
+            setTimeout(function () {
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
+        }
+
+        // 2. LOGIN LOGIC
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.message === "Login successful") {
+                        // SAVE USER DATA
+                        localStorage.setItem('userName', data.user.fullname);
+                        localStorage.setItem('userEmail', data.user.email);
+                        localStorage.setItem('userRole', data.user.role); // Save Role (reporter/user)
+
+                        // USE THE TOAST
+                        showToast("Welcome back, " + data.user.fullname + "!");
+
+                        // Wait 1.5 seconds so they can see the toast before redirecting
+                        setTimeout(() => {
+                            // REDIRECT BASED ON ROLE
+                            if (data.user.role === 'reporter') {
+                                window.location.href = "admin.html"; // Redirect reporters to admin.html
+                            } else {
+                                window.location.href = "index.html"; // Redirect regular users to index.html
+                            }
+                        }, 1500);
+
+                    } else {
+                        showToast("Invalid email or password.");
+                    }
+                })
+                .catch(err => {
+                    console.error("Login error:", err);
+                    showToast("Server error. Is your backend running?");
+                });
+        });
+    </script>
+</body>
+
+</html>
